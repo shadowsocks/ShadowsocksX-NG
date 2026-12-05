@@ -39,10 +39,12 @@ struct RuntimeControlCard: View {
           }
           .toggleStyle(.switch)
           statusRow(statusDisplay.systemProxy.row)
-          Text(statusDisplay.systemProxy.hint)
-            .font(.caption)
-            .foregroundStyle(.secondary)
-            .fixedSize(horizontal: false, vertical: true)
+          if let hint = statusDisplay.systemProxy.hint {
+            Text(hint)
+              .font(.caption)
+              .foregroundStyle(.secondary)
+              .fixedSize(horizontal: false, vertical: true)
+          }
           if systemProxyApprovalNeeded {
             Button("在登录项中批准…") {
               Task { await control.openSystemProxyHelperApproval() }
@@ -64,23 +66,11 @@ struct RuntimeControlCard: View {
 
   private func statusRow(_ row: StatusCardModel.Row) -> some View {
     HStack(spacing: 6) {
-      Circle()
-        .fill(statusColor(row.tone))
-        .frame(width: 8, height: 8)
-        .accessibilityHidden(true)
+      RuntimeStatusDot(tone: row.tone, diameter: 8)
       Text(row.text)
         .font(.body.weight(.medium))
         .foregroundStyle(.secondary)
         .lineLimit(1)
-    }
-  }
-
-  private func statusColor(_ tone: StatusCardModel.Tone) -> Color {
-    switch tone {
-    case .positive: .green
-    case .attention: .orange
-    case .failure: .red
-    case .neutral: .secondary
     }
   }
 
@@ -140,17 +130,15 @@ private struct SystemProxyDifferenceView: View {
       }
       if facts.canRepair {
         Button("修复") { Task { await control.repairSystemProxy() } }
-          .controlSize(.small)
       }
       if facts.canRetryClear {
         Button("重试清除") { Task { await control.retrySystemProxyClear() } }
-          .controlSize(.small)
       }
       if facts.readFailure != nil && !facts.isBusy {
         Button("重新检查") { Task { await control.recheckSystemProxy() } }
-          .controlSize(.small)
       }
     }
+    .buttonStyle(.borderedProminent)
   }
 
   private func differenceMessage(_ kind: SystemProxyDifference.Kind) -> String {

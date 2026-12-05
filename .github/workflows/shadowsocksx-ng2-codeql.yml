@@ -1,0 +1,82 @@
+name: ShadowsocksX-NG2 CodeQL
+
+on:
+  push:
+    branches: [develop, master]
+    paths:
+      - "ShadowsocksX-NG2/**"
+  pull_request:
+    branches: [develop, master]
+    paths:
+      - "ShadowsocksX-NG2/**"
+  schedule:
+    - cron: '30 2 * * 1'
+  workflow_dispatch:
+    paths:
+      - "ShadowsocksX-NG2/**"
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  analyze-interpreted:
+    name: Analyze ${{ matrix.language }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, python]
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@5895b2c9be147bc7f1c75ce72c5cb577febb1907 # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@5895b2c9be147bc7f1c75ce72c5cb577febb1907 # v4
+        with:
+          category: /language:${{ matrix.language }}
+
+  analyze:
+    name: Analyze Swift
+    # CodeQL build tracing does not support macOS 27 or Xcode 27.
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.4.1.app/Contents/Developer
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up dependencies
+        uses: ./.github/actions/setup-ng2
+        with:
+          packages: age go-task xcodegen
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@5895b2c9be147bc7f1c75ce72c5cb577febb1907 # v4
+        with:
+          languages: swift
+          build-mode: manual
+
+      - name: Build
+        working-directory: ShadowsocksX-NG2
+        run: >-
+          task build
+          BUILD_DESTINATION=generic/platform=macOS
+          BUILD_ALLOW_DEPRECATED=1
+          DERIVED_DATA_DIR="$(mktemp -d "${RUNNER_TEMP}/codeql-derived-data.XXXXXX")"
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@5895b2c9be147bc7f1c75ce72c5cb577febb1907 # v4
+        with:
+          category: /language:swift
