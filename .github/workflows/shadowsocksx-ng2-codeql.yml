@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@5895b2c9be147bc7f1c75ce72c5cb577febb1907 # v4
+        uses: github/codeql-action/init@43823006c2d6e078f030f23b810e689de02a1268 # v4
         with:
           languages: ${{ matrix.language }}
           build-mode: none
@@ -63,7 +63,7 @@ jobs:
           packages: age go-task xcodegen
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@5895b2c9be147bc7f1c75ce72c5cb577febb1907 # v4
+        uses: github/codeql-action/init@43823006c2d6e078f030f23b810e689de02a1268 # v4
         with:
           languages: swift
           build-mode: manual
